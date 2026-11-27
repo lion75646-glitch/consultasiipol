@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta: Vehículo INTT / SIIPOL</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #e8eaed;
+      color: #111111;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      padding: 16px;
+    }
+
+    /* Encuadre exclusivo de la pantalla del navegador (sin laptop ni fondo externo) */
+    .screen-frame {
+      max-width: 1020px;
+      margin: 0 auto;
+      background-color: #faf9f5;
+      border: 1px solid #8c9196;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Barra de pestañas superiores */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      background-color: #dee1e6;
+      padding: 6px 8px 0 8px;
+      gap: 4px;
+      border-bottom: 1px solid #c5c8ce;
+      overflow-x: auto;
+    }
+
+    .browser-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 160px;
+      max-width: 230px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 6px 6px 0 0;
+      color: #202124;
+      background-color: #cfd3d9;
+      white-space: nowrap;
+    }
+
+    .browser-tab.active {
+      background-color: #faf9f5;
+      font-weight: 600;
+      box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .tab-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      outline: none;
+    }
+
+    .tab-close {
+      font-size: 11px;
+      opacity: 0.65;
+      user-select: none;
+    }
+
+    .new-tab-btn {
+      padding: 4px 8px;
+      font-size: 14px;
+      color: #3c4043;
+      user-select: none;
+    }
+
+    /* Barra de dirección */
+    .address-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background-color: #faf9f5;
+      border-bottom: 1px solid #dcd9d0;
+      font-size: 12px;
+      color: #333333;
+    }
+
+    .nav-arrows {
+      color: #5f6368;
+      letter-spacing: 3px;
+      user-select: none;
+    }
+
+    .url-box {
+      flex: 1;
+      background-color: #f1f3f4;
+      border: 1px solid #d5d7da;
+      border-radius: 12px;
+      padding: 3px 12px;
+      font-size: 11.5px;
+      color: #202124;
+      outline: none;
+    }
+
+    /* Área principal de la consulta */
+    .portal-content {
+      padding: 12px 18px 22px 18px;
+      background-color: #faf9f5;
+    }
+
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px 6px 2px;
+      border-bottom: 1.5px solid #222222;
+    }
+
+    .portal-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #111111;
+      outline: none;
+    }
+
+    .font-controls {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      user-select: none;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .font-btn {
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      color: #111111;
+      padding: 0 2px;
+    }
+
+    .font-btn:hover {
+      border-color: #999;
+      background-color: #eceae2;
+    }
+
+    .font-btn-sm {
+      font-size: 11px;
+    }
+
+    .font-btn-lg {
+      font-size: 15px;
+    }
+
+    /* Aviso de Información en azul claro */
+    .info-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 8px 14px 8px;
+    }
+
+    .info-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #8fa3ad;
+      color: #8fa3ad;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .info-text-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .info-label {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #5b8fa8;
+      outline: none;
+    }
+
+    .info-desc {
+      font-size: 12.5px;
+      color: #5b8fa8;
+      outline: none;
+    }
+
+    /* Tablas */
+    .tables-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+      margin-top: 6px;
+    }
+
+    .section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111111;
+      margin-bottom: 8px;
+      padding-left: 2px;
+      outline: none;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #2b2625;
+      table-layout: fixed;
+    }
+
+    table.data-table td {
+      border-top: 1.5px solid #ffffff;
+      border-bottom: 1.5px solid #ffffff;
+      padding: 4px 8px;
+      height: 25px;
+      vertical-align: middle;
+      font-size: 12.5px;
+      overflow-wrap: anywhere;
+    }
+
+    table.data-table tr:first-child td {
+      border-top: none;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table td.label-cell {
+      width: 44%;
+      background-color: #d9c5c0;
+      color: #111111;
+      text-align: right;
+      font-weight: 400;
+      padding-right: 8px;
+      border-right: 1.5px solid #ffffff;
+    }
+
+    table.data-table td.value-cell {
+      width: 56%;
+      background-color: #efedec;
+      color: #111111;
+      text-align: left;
+      font-weight: 400;
+      padding-left: 8px;
+    }
+
+    table.data-table tr:nth-child(even) td.value-cell {
+      background-color: #e6e3e1;
+    }
+
+    [contenteditable="true"]:focus {
+      outline: 2px solid #4a7c9b;
+      outline-offset: -1px;
+      background-color: #ffffff !important;
+    }
+
+    /* Línea horizontal encima de los botones */
+    .buttons-divider {
+      border: 0;
+      border-top: 1.5px solid #111111;
+      margin-top: 22px;
+      margin-bottom: 12px;
+    }
+
+    .actions-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .btn-sys {
+      min-width: 126px;
+      padding: 4px 14px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      color: #111111;
+      background: linear-gradient(to bottom, #f4f4f2 0%, #dcdad5 100%);
+      border: 1px solid #6e6c68;
+      border-radius: 2px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    @media (max-width: 720px) {
+      .tables-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-frame">
+    <!-- Pestañas abiertas -->
+    <div class="tabs-bar">
+      <div class="browser-tab active">
+        <span class="tab-text" contenteditable="true">Consulta: Vehículo INTT / SIIPOL</span>
+        <span class="tab-close">×</span>
+      </div>
+      <div class="browser-tab">
+        <span class="tab-text" contenteditable="true">INTT - Inicio</span>
+        <span class="tab-close">×</span>
+      </div>
+      <div class="browser-tab">
+        <span class="tab-text" contenteditable="true">SIIPOL - Búsqueda</span>
+        <span class="tab-close">×</span>
+      </div>
+      <div class="browser-tab">
+        <span class="tab-text" contenteditable="true">Ministerio del Poder Popular...</span>
+        <span class="tab-close">×</span>
+      </div>
+      <div class="new-tab-btn">+</div>
+    </div>
+
+    <!-- Barra de dirección -->
+    <div class="address-bar">
+      <span class="nav-arrows">← → ↻</span>
+      <div class="url-box" contenteditable="true">https://consulta.intt-siipol.gob.ve/vehiculo/AB206OV</div>
+    </div>
+
+    <!-- Contenido de la consulta -->
+    <div class="portal-content">
+      <div class="top-header">
+        <div class="portal-title" contenteditable="true">CONSULTAR VEHÍCULO - VEHÍCULO EN INTT</div>
+        <div class="font-controls">
+          <button type="button" class="font-btn font-btn-sm" onclick="adjustFontSize(-1)">A<sup>▼</sup></button>
+          <button type="button" class="font-btn font-btn-lg" onclick="adjustFontSize(1)">A<sup>▲</sup></button>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <div class="info-icon">?</div>
+        <div class="info-text-group">
+          <div class="info-label" contenteditable="true">Información:</div>
+          <div class="info-desc" contenteditable="true">No existen coincidencias en el SIIPOL. Se realizará la búsqueda en INTT</div>
+        </div>
+      </div>
+
+      <div class="tables-container">
+        <div>
+          <div class="section-heading" contenteditable="true">Datos del Vehículo</div>
+          <table class="data-table">
+            <tbody>
+              <tr>
+                <td class="label-cell" contenteditable="true">Placa Actual</td>
+                <td class="value-cell" contenteditable="true">AB206OV</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Placa Anterior</td>
+                <td class="value-cell" contenteditable="true"></td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Marca</td>
+                <td class="value-cell" contenteditable="true">CHEVROLET</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Modelo</td>
+                <td class="value-cell" contenteditable="true">SPARK</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Serial Carrocería</td>
+                <td class="value-cell" contenteditable="true">8Z1MJ600X9V325150</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Serial Motor</td>
+                <td class="value-cell" contenteditable="true">B10S1236774KC2</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Clase</td>
+                <td class="value-cell" contenteditable="true">AUTOMOVIL</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Año</td>
+                <td class="value-cell" contenteditable="true">2009</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Color Arriba</td>
+                <td class="value-cell" contenteditable="true">PLATA</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Color Abajo</td>
+                <td class="value-cell" contenteditable="true"></td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Tipo</td>
+                <td class="value-cell" contenteditable="true">SEDAN</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Uso</td>
+                <td class="value-cell" contenteditable="true">PARTICULAR</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <div class="section-heading" contenteditable="true">Datos del Propietario</div>
+          <table class="data-table">
+            <tbody>
+              <tr>
+                <td class="label-cell" contenteditable="true">Nombres y Apellidos</td>
+                <td class="value-cell" contenteditable="true">JOSE ALEXANDER DIAZ SUAREZ</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Cédula</td>
+                <td class="value-cell" contenteditable="true">9690792</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">RIF</td>
+                <td class="value-cell" contenteditable="true">V09690792</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Fecha de Trámite</td>
+                <td class="value-cell" contenteditable="true">jueves, 13/08/2009</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Ciudad</td>
+                <td class="value-cell" contenteditable="true">CACURI</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Urbanización</td>
+                <td class="value-cell" contenteditable="true">B</td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Calle</td>
+                <td class="value-cell" contenteditable="true"></td>
+              </tr>
+              <tr>
+                <td class="label-cell" contenteditable="true">Residencia</td>
+                <td class="value-cell" contenteditable="true">A</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <hr class="buttons-divider" />
+
+      <div class="actions-bar">
+        <button type="button" class="btn-sys" onclick="window.print()">Imprimir/Exportar</button>
+        <button type="button" class="btn-sys" onclick="location.reload()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentBaseSize = 13;
+    function adjustFontSize(delta) {
+      currentBaseSize = Math.max(10, Math.min(18, currentBaseSize + delta));
+      document.querySelector(".portal-content").style.fontSize = currentBaseSize + "px";
+      document.querySelectorAll("table.data-table td").forEach((td) => {
+        td.style.fontSize = (currentBaseSize - 0.5) + "px";
+      });
+    }
+  </script>
+</body>
+</html>
